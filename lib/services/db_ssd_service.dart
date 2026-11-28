@@ -117,10 +117,6 @@ class DbSsdService {
     } catch (_) {
       return 0;
     }
-  }
-
-    return _allSongs.length;
-  }
     Future<void> loadSavedSsdPath() async {
     final prefs = await SharedPreferences.getInstance();
     ssdRootPath = prefs.getString('ssd_root_path');

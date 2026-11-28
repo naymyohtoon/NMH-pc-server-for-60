@@ -300,6 +300,30 @@ class DbSsdService {
     return null;
   }
 }
+  /// ArtistPhotos Folder ထဲမှ အဆိုတော်ဓာတ်ပုံ ရှာဖွေပေးခြင်း
+  Future<File?> getArtistPhotoFile(String artistName) async {
+    final cleanName = artistName.trim();
+    if (cleanName.isEmpty) return null;
+
+    final exeDir = File(Platform.resolvedExecutable).parent.path;
+    final candidateDirs = <String>[
+      if (ssdRootPath != null && ssdRootPath!.isNotEmpty) ...[
+        p.join(ssdRootPath!, 'ArtistPhotos'),
+        p.join(Directory(ssdRootPath!).parent.path, 'ArtistPhotos'),
+      ],
+      p.join(exeDir, 'ArtistPhotos'),
+      p.join(Directory.current.path, 'ArtistPhotos'),
+    ];
+
+    const exts = ['.jpg', '.jpeg', '.png', '.webp'];
+    for (final dirPath in candidateDirs) {
+      for (final ext in exts) {
+        final f = File(p.join(dirPath, '$cleanName$ext'));
+        if (await f.exists()) return f;
+      }
+    }
+    return null;
+  }
 
 
 

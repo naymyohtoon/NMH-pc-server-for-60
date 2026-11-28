@@ -24,13 +24,12 @@ class DbSsdService {
     '.mp3', '.wav', '.wma', '.m4a', '.aac', '.flac', '.cdg', '.kar', '.mid', '.midi',
   };
 
-  /// မြန်မာစာလုံး၏ အစဗျည်း (က - အ) ကို အော်တိုထုတ်ပေးခြင်း
+  /// မြန်မာစာလုံး၏ အစဗျည်း (က - အ) ကို ဖော်ထုတ်ပေးခြင်း
   String _extractMyanmarInitial(String text) {
     final clean = text.trim();
     if (clean.isEmpty) return '';
     for (int i = 0; i < clean.length; i++) {
       final code = clean.codeUnitAt(i);
-      // က (0x1000) မှ အ (0x1021) အတွင်း ဗျည်းစာလုံးကို ရှာမည်
       if (code >= 0x1000 && code <= 0x1021) {
         return String.fromCharCode(code);
       }
@@ -51,9 +50,9 @@ class DbSsdService {
       currentDir,
       r'D:\Karaoke',
       r'E:\Karaoke',
+      r'F:\Karaoke',
+      r'G:\Karaoke',
       r'C:\Karaoke',
-      r'D:\NMHKaraoke',
-      r'E:\NMHKaraoke',
     ];
 
     for (final dir in possibleDirs) {
@@ -72,7 +71,6 @@ class DbSsdService {
       if (!await file.exists()) return 0;
 
       String rawText = await file.readAsString(encoding: utf8);
-      // UTF-8 BOM ပါနေလျှင် ဖယ်ရှားမည်
       if (rawText.startsWith('\uFEFF')) {
         rawText = rawText.substring(1);
       }
@@ -92,7 +90,6 @@ class DbSsdService {
         final col2 = row[2].toString().trim();
         final col3 = row.length >= 4 ? row[3].toString().trim() : '';
 
-        // Header Row ဖြစ်နေလျှင် ကျော်မည်
         if (i == 0 && col0.toLowerCase().contains('song')) continue;
         if (col0.isEmpty && col1.isEmpty) continue;
 
@@ -117,7 +114,8 @@ class DbSsdService {
     } catch (_) {
       return 0;
     }
-    Future<void> loadSavedSsdPath() async {
+  }
+  Future<void> loadSavedSsdPath() async {
     final prefs = await SharedPreferences.getInstance();
     ssdRootPath = prefs.getString('ssd_root_path');
     if (ssdRootPath != null && await Directory(ssdRootPath!).exists()) {
@@ -126,6 +124,8 @@ class DbSsdService {
     } else {
       await autoDetectUsbDrive();
     }
+  }
+
   Future<int> autoDetectUsbDrive() async {
     const driveLetters = ['D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'];
     for (final letter in driveLetters) {
@@ -189,7 +189,7 @@ class DbSsdService {
                 'song_no': int.tryParse(code.replaceAll(RegExp(r'[^0-9]'), '')) ?? loaded.length + 1,
                 'title': title,
                 'artist': artist,
-                'initials': '${extractMyanmarInitial(title)}${extractMyanmarInitial(artist)}',
+                'initials': '${_extractMyanmarInitial(title)}${_extractMyanmarInitial(artist)}',
                 'direct_path': filePath,
               });
             }
@@ -204,7 +204,6 @@ class DbSsdService {
     }
     return _allSongs.length;
   }
-      
   List<Map<String, dynamic>> searchSongs({
     String mode = 'ALL',
     String query = '',
@@ -223,10 +222,10 @@ class DbSsdService {
       if (m == 'NUMBER' || m == 'CODE') {
         return code.contains(q);
       }
+
       if (fullText) {
         return title.contains(q) || artist.contains(q) || code.contains(q);
       } else {
-        // အတိုကောက် (ကီးဘုတ်) ဖြင့် ရှာလျှင် စာလုံးအစ သို့မဟုတ် ပါဝင်မှုကို စစ်မည်
         return title.startsWith(q) ||
             title.contains(q) ||
             artist.startsWith(q) ||
@@ -291,11 +290,16 @@ class DbSsdService {
     if (direct != null && direct.isNotEmpty && await File(direct).exists()) {
       return direct;
     }
+
     final String code = (song['code'] ?? '').toString().trim().toLowerCase();
     final found = scannedFiles[code];
     if (found != null && await File(found).exists()) {
       return found;
     }
+
     return null;
   }
 }
+
+
+

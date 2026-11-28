@@ -128,7 +128,20 @@ class LanServerService {
         );
         return _json(list);
       }
-
+      if (path == 'api/artist_photo') {
+        final name = params['name'] ?? '';
+        final photoFile = await dbService.getArtistPhotoFile(name);
+        if (photoFile != null && await photoFile.exists()) {
+          final bytes = await photoFile.readAsBytes();
+          final isPng = photoFile.path.toLowerCase().endsWith('.png');
+          return shelf.Response.ok(
+            bytes,
+            headers: {'Content-Type': isPng ? 'image/png' : 'image/jpeg'},
+          );
+        }
+        return shelf.Response.notFound('No artist photo');
+      }
+      
       return shelf.Response.ok('NMH Karaoke PC Server Running');
     }
 

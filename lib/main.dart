@@ -983,11 +983,27 @@ class _KaraokeHomeScreenState extends State<KaraokeHomeScreen>
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    const Icon(
-                                      Icons.person_rounded,
-                                      size: 36,
-                                      color: Color(0xFFFFD166),
-                                    ),
+                                                          FutureBuilder<File?>(
+                        future: _service.getArtistPhotoFile(name),
+                        builder: (context, snap) {
+                          final photoFile = snap.data;
+                          if (photoFile != null) {
+                            return ClipOval(
+                              child: Image.file(
+                                photoFile,
+                                width: 52,
+                                height: 52,
+                                fit: BoxFit.cover,
+                              ),
+                            );
+                          }
+                          return const Icon(
+                            Icons.person_rounded,
+                            size: 36,
+                            color: Color(0xFFFFD166),
+                          );
+                        },
+                      ),
                                     const SizedBox(height: 6),
                                     Padding(
                                       padding: const EdgeInsets.symmetric(

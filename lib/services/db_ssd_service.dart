@@ -119,19 +119,17 @@ class DbSsdService {
     }
   }
 
-  Future<void> loadSavedSsdPath() async {
+    return _allSongs.length;
+  }
+    Future<void> loadSavedSsdPath() async {
     final prefs = await SharedPreferences.getInstance();
     ssdRootPath = prefs.getString('ssd_root_path');
     if (ssdRootPath != null && await Directory(ssdRootPath!).exists()) {
       await initDatabases();
-      if (_allSongs.isEmpty) {
-        await scanSsdFolder(ssdRootPath!);
-      }
+      await scanSsdFolder(ssdRootPath!);
     } else {
       await autoDetectUsbDrive();
     }
-  }
-
   Future<int> autoDetectUsbDrive() async {
     const driveLetters = ['D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'];
     for (final letter in driveLetters) {
@@ -139,19 +137,18 @@ class DbSsdService {
       if (await karaokeSub.exists()) {
         ssdRootPath = karaokeSub.path;
         await initDatabases();
-        final count = _allSongs.isNotEmpty
-            ? _allSongs.length
-            : await scanSsdFolder(karaokeSub.path);
-        if (count > 0) {
+        await scanSsdFolder(karaokeSub.path);
+        if (_allSongs.isNotEmpty) {
           final prefs = await SharedPreferences.getInstance();
           await prefs.setString('ssd_root_path', karaokeSub.path);
-          return count;
+          return _allSongs.length;
         }
       }
     }
     return _allSongs.length;
   }
-    Future<int> pickAndScanSsdFolder() async {
+
+  Future<int> pickAndScanSsdFolder() async {
     final selectedDir = await FilePicker.platform.getDirectoryPath(
       dialogTitle: 'သီချင်း Folder (သို့မဟုတ် karaoke_song_list.csv ရှိရာ Folder) ရွေးချယ်ပါ',
     );
@@ -161,15 +158,11 @@ class DbSsdService {
       await prefs.setString('ssd_root_path', selectedDir);
       _allSongs.clear();
       await initDatabases();
-      if (_allSongs.isEmpty) {
-        return await scanSsdFolder(selectedDir);
-      }
-      return _allSongs.length;
+      await scanSsdFolder(selectedDir);
     }
     return _allSongs.length;
   }
 
-  /// CSV မရှိသေးပါက Folder ထဲရှိ Number-Title-Artist ဖိုင်များကို တိုက်ရိုက်ဖတ်ယူခြင်း
   Future<int> scanSsdFolder(String rootPath) async {
     scannedFiles.clear();
     final List<Map<String, dynamic>> loaded = [];
@@ -192,25 +185,30 @@ class DbSsdService {
             final title = baseName.substring(firstDash + 1, lastDash).trim();
             final artist = baseName.substring(lastDash + 1).trim();
 
-            loaded.add({
-              'code': code,
-              'song_no': int.tryParse(code.replaceAll(RegExp(r'[^0-9]'), '')) ?? loaded.length + 1,
-              'title': title,
-              'artist': artist,
-              'initials': '${_extractMyanmarInitial(title)}${_extractMyanmarInitial(artist)}',
-              'direct_path': filePath,
-            });
             scannedFiles[code.toLowerCase()] = filePath;
+
+            if (_allSongs.isEmpty) {
+              loaded.add({
+                'code': code,
+                'song_no': int.tryParse(code.replaceAll(RegExp(r'[^0-9]'), '')) ?? loaded.length + 1,
+                'title': title,
+                'artist': artist,
+                'initials': '${extractMyanmarInitial(title)}${extractMyanmarInitial(artist)}',
+                'direct_path': filePath,
+              });
+            }
           }
         }
       }
     } catch (_) {}
 
-    loaded.sort((a, b) => (a['song_no'] as int).compareTo(b['song_no'] as int));
-    _allSongs = loaded;
+    if (_allSongs.isEmpty && loaded.isNotEmpty) {
+      loaded.sort((a, b) => (a['song_no'] as int).compareTo(b['song_no'] as int));
+      _allSongs = loaded;
+    }
     return _allSongs.length;
   }
-
+      
   List<Map<String, dynamic>> searchSongs({
     String mode = 'ALL',
     String query = '',

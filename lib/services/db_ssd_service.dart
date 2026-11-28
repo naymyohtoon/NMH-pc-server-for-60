@@ -299,7 +299,6 @@ class DbSsdService {
 
     return null;
   }
-}
   /// ArtistPhotos Folder ထဲမှ အဆိုတော်ဓာတ်ပုံ ရှာဖွေပေးခြင်း
   Future<File?> getArtistPhotoFile(String artistName) async {
     final cleanName = artistName.trim();

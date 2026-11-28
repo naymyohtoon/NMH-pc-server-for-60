@@ -138,6 +138,10 @@ class _KaraokeHomeScreenState extends State<KaraokeHomeScreen>
   Future<void> _handleRemoteCommand(Map<String, dynamic> cmd) async {
     final String action = cmd['action'] ?? '';
     switch (action) {
+      case 'toggle_fullscreen':
+      case 'TOGGLE_FULLSCREEN':
+        setState(() => _showMenuOverlay = !_showMenuOverlay);
+        break;
       case 'PLAY_SONG':
         await _playSong(Map<String, dynamic>.from(cmd['song']),
             keepListOpen: _showMenuOverlay);

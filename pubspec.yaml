@@ -1,0 +1,37 @@
+name: nmh_karaoke_server
+description: NMH Karaoke Windows PC Server & Media Player
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  media_kit: ^1.1.11
+  media_kit_video: ^1.2.5
+  media_kit_libs_windows_video: ^1.0.10
+  csv: ^6.0.0
+  path: ^1.9.0
+  path_provider: ^2.1.5
+  file_picker: ^8.1.7
+  shared_preferences: ^2.5.3
+  shelf: ^1.4.2
+  shelf_web_socket: ^2.0.0
+  web_socket_channel: ^3.0.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo.png
+    - assets/applause.wav
+
+dev_dependencies:
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  windows:
+    generate: true
+    image_path: "assets/logo.png"
+    icon_size: 256
